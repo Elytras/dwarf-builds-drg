@@ -42,70 +42,6 @@ void DB_Column::BndEvt__DB_Column_TakeBtn_K2Node_ComponentBoundEvent_0_OnButtonC
     }
 }
 
-// Whether nothing ShowPlayer shows of Player can have changed since its last call: the same player, class, name,
-// level, host and "you" flags, loadout, replicated selections, perks and stats, the same host perk table, and the hexagon
-// textures loaded as before. A column is also redone every FreshFor seconds, for what no input here covers (a
-// client's "waiting for the host" turning into "not available"). Records the inputs for the next call.
-bool DB_Column::SameAsLast(AFSDPlayerState* Player) {
-    const float FreshFor = 10.0f;
-    float Now = UGameplayStatics::GetRealTimeSeconds(this);
-    UPlayerCharacterID* Class = Player->GetSelectedCharacterID();
-    FString Name = Player->GetPlayerName();
-    int32 Level = Player->GetSelectedCharacterLevel();
-    bool Host = Player->bIsServer;
-    AFSDPlayerState* Local;
-    Data->LocalPS(Local);
-    bool You = Player == Local;
-    bool Hex = UKismetSystemLibrary::IsValid(Data->HexBg);
-    int32 Loadout = -1;
-    UFSDSaveGame* Save = UGameFunctionLibrary::GetFSDSaveGame(this);
-    if (UKismetSystemLibrary::IsValid(Save) && UKismetSystemLibrary::IsValid(Class))
-        Loadout = Save->GetSelectedLoadoutIndex(Class);
-    bool Same = Player == FpPlayer && Class == FpClass && Name == FpName && Level == FpLevel && Host == FpHost && You == FpYou &&
-                Hex == FpHex && Loadout == FpLoadout && Now - FpAt < FreshFor;
-    USaveGameStateComponent* Comp = Player->SaveGameStateComponent;
-    if (UKismetSystemLibrary::IsValid(Comp)) {
-        Same = Same && Comp->ItemUpgradeSelections.Identical(FpSels) && Comp->EquippedPerks.Identical(FpPerks) &&
-               Comp->CharacterStats.Identical(FpStats);
-        FpSels = Comp->ItemUpgradeSelections;
-        FpPerks = Comp->EquippedPerks;
-        FpStats = Comp->CharacterStats;
-    } else {
-        Same = Same && FpSels.Num() == 0 && FpPerks.Num() == 0;
-        FpSels.Clear();
-        FpPerks.Clear();
-        FpStats.Clear();
-    }
-    DB_PerkShare_v1* Share = Data->PerksOf_Share;
-    if (UKismetSystemLibrary::IsValid(Share)) {
-        Same = Same && Share->Ids.Identical(FpShareIds) && Share->Classes.Identical(FpShareClasses) &&
-               Share->Perks.Identical(FpSharePerks) && Share->Ranks.Identical(FpShareRanks) &&
-               Share->Counts.Identical(FpShareCounts);
-        FpShareClasses = Share->Classes;
-        FpShareCounts = Share->Counts;
-        FpShareIds = Share->Ids;
-        FpSharePerks = Share->Perks;
-        FpShareRanks = Share->Ranks;
-    }
-    // The player's link (DB_BuildShare_v2): its code and whether its perks count.
-    DB_BuildShare_v2* Link = Data->LinkFor(Player);
-    FString LinkSig = Link != nullptr ? Link->Code + (Link->PerksKnown ? "+" : "-") : FString("");
-    Same = Same && LinkSig == FpLink;
-    FpLink = LinkSig;
-    if (!Same) {
-        FpPlayer = Player;
-        FpClass = Class;
-        FpName = Name;
-        FpLevel = Level;
-        FpHost = Host;
-        FpYou = You;
-        FpHex = Hex;
-        FpLoadout = Loadout;
-        FpAt = Now;
-    }
-    return Same;
-}
-
 void DB_Column::ShowPlayer(AFSDPlayerState* Player) {
     int32 CallFunc_Array_Get_Item;
     UPerkAsset* CallFunc_Array_Get_Item_1;
@@ -113,7 +49,7 @@ void DB_Column::ShowPlayer(AFSDPlayerState* Player) {
     FString CallFunc_CodeOf_Code;
     FString CallFunc_Concat_StrStr_ReturnValue;
     FString CallFunc_Conv_IntToString_ReturnValue;
-    bool CallFunc_EqualEqual_IntInt_ReturnValue_1;
+    bool CallFunc_EqualEqual_IntInt_ReturnValue_2;
     bool CallFunc_EqualEqual_StrStr_ReturnValue;
     FLinearColor CallFunc_HeaderOf_Color;
     UTexture2D* CallFunc_HeaderOf_Icon;
@@ -128,6 +64,7 @@ void DB_Column::ShowPlayer(AFSDPlayerState* Player) {
     TArray<UPerkAsset*> CallFunc_PerksOf_Perks;
     TArray<int32> CallFunc_PerksOf_Ranks;
     int32 CallFunc_PerksOf_State;
+    bool CallFunc_SameAsLast_Same;
     ESlateVisibility K2Node_Select_Default;
     ESlateVisibility K2Node_Select_Default_1;
     ESlateVisibility Temp_byte_Variable;
@@ -139,60 +76,62 @@ void DB_Column::ShowPlayer(AFSDPlayerState* Player) {
     CallFunc_IsValid_ReturnValue = UKismetSystemLibrary::IsValid(Player);
     CallFunc_BooleanAND_ReturnValue = UKismetSystemLibrary::IsValid(Data) && CallFunc_IsValid_ReturnValue;
     if (CallFunc_BooleanAND_ReturnValue) {
-        if (SameAsLast(Player)) return;
-        Data->CodeOf(Player, CallFunc_CodeOf_Code);
-        Data->HeaderOf(Player, CallFunc_HeaderOf_Name, CallFunc_HeaderOf_Sub, CallFunc_HeaderOf_Color, CallFunc_HeaderOf_Icon, CallFunc_HeaderOf_IsYou, CallFunc_HeaderOf_IsHost);
-        Data->PerksOf(Player, CallFunc_PerksOf_Perks, CallFunc_PerksOf_Ranks, CallFunc_PerksOf_State);
-        ColPerks = CallFunc_PerksOf_Perks;
-        ColRanks = CallFunc_PerksOf_Ranks;
-        SigWork = UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr("P|", CallFunc_CodeOf_Code), "|"), CallFunc_HeaderOf_Name), "|"), CallFunc_HeaderOf_Sub), "|"), UKismetStringLibrary::Conv_BoolToString(CallFunc_HeaderOf_IsYou)), UKismetStringLibrary::Conv_BoolToString(CallFunc_HeaderOf_IsHost)), "|"), UKismetStringLibrary::Conv_IntToString(CallFunc_PerksOf_State)), "|"), UKismetStringLibrary::Conv_BoolToString(UKismetSystemLibrary::IsValid(Data->HexBg)));
-        Temp_int_Loop_Counter_Variable = 0;
-        Temp_int_Array_Index_Variable = 0;
-        while (true) {
-            CallFunc_Less_IntInt_ReturnValue = UKismetMathLibrary::Less_IntInt(Temp_int_Loop_Counter_Variable, ColPerks.Num());
-            if (CallFunc_Less_IntInt_ReturnValue) {
-                Temp_int_Array_Index_Variable = Temp_int_Loop_Counter_Variable;
-                ColRanks.Get(Temp_int_Array_Index_Variable, CallFunc_Array_Get_Item);
-                CallFunc_Conv_IntToString_ReturnValue = UKismetStringLibrary::Conv_IntToString(CallFunc_Array_Get_Item);
-                CallFunc_Concat_StrStr_ReturnValue = UKismetStringLibrary::Concat_StrStr(SigWork, "|");
-                ColPerks.Get(Temp_int_Array_Index_Variable, CallFunc_Array_Get_Item_1);
-                SigWork = UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(CallFunc_Concat_StrStr_ReturnValue, UKismetSystemLibrary::GetObjectName(CallFunc_Array_Get_Item_1)), ":"), CallFunc_Conv_IntToString_ReturnValue);
-                Temp_int_Loop_Counter_Variable = UKismetMathLibrary::Add_IntInt(Temp_int_Loop_Counter_Variable, 1);
-            } else {
-                CallFunc_EqualEqual_StrStr_ReturnValue = UKismetStringLibrary::EqualEqual_StrStr(SigWork, LastSig);
-                if (CallFunc_EqualEqual_StrStr_ReturnValue) {
-                    return;
+        SameAsLast(Player, CallFunc_SameAsLast_Same);
+        if (CallFunc_SameAsLast_Same) {
+            return;
+        } else {
+            Data->CodeOf(Player, CallFunc_CodeOf_Code);
+            Data->HeaderOf(Player, CallFunc_HeaderOf_Name, CallFunc_HeaderOf_Sub, CallFunc_HeaderOf_Color, CallFunc_HeaderOf_Icon, CallFunc_HeaderOf_IsYou, CallFunc_HeaderOf_IsHost);
+            Data->PerksOf(Player, CallFunc_PerksOf_Perks, CallFunc_PerksOf_Ranks, CallFunc_PerksOf_State);
+            ColPerks = CallFunc_PerksOf_Perks;
+            ColRanks = CallFunc_PerksOf_Ranks;
+            SigWork = UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr("P|", CallFunc_CodeOf_Code), "|"), CallFunc_HeaderOf_Name), "|"), CallFunc_HeaderOf_Sub), "|"), UKismetStringLibrary::Conv_BoolToString(CallFunc_HeaderOf_IsYou)), UKismetStringLibrary::Conv_BoolToString(CallFunc_HeaderOf_IsHost)), "|"), UKismetStringLibrary::Conv_IntToString(CallFunc_PerksOf_State)), "|"), UKismetStringLibrary::Conv_BoolToString(UKismetSystemLibrary::IsValid(Data->HexBg)));
+            Temp_int_Loop_Counter_Variable = 0;
+            Temp_int_Array_Index_Variable = 0;
+            while (true) {
+                CallFunc_Less_IntInt_ReturnValue = UKismetMathLibrary::Less_IntInt(Temp_int_Loop_Counter_Variable, ColPerks.Num());
+                if (CallFunc_Less_IntInt_ReturnValue) {
+                    Temp_int_Array_Index_Variable = Temp_int_Loop_Counter_Variable;
+                    ColRanks.Get(Temp_int_Array_Index_Variable, CallFunc_Array_Get_Item);
+                    CallFunc_Conv_IntToString_ReturnValue = UKismetStringLibrary::Conv_IntToString(CallFunc_Array_Get_Item);
+                    CallFunc_Concat_StrStr_ReturnValue = UKismetStringLibrary::Concat_StrStr(SigWork, "|");
+                    ColPerks.Get(Temp_int_Array_Index_Variable, CallFunc_Array_Get_Item_1);
+                    SigWork = UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(UKismetStringLibrary::Concat_StrStr(CallFunc_Concat_StrStr_ReturnValue, UKismetSystemLibrary::GetObjectName(CallFunc_Array_Get_Item_1)), ":"), CallFunc_Conv_IntToString_ReturnValue);
+                    Temp_int_Loop_Counter_Variable = UKismetMathLibrary::Add_IntInt(Temp_int_Loop_Counter_Variable, 1);
                 } else {
-                    LastSig = SigWork;
-                    Code = CallFunc_CodeOf_Code;
-                    TakeTitle = CallFunc_HeaderOf_Name;
-                    PushData();
-                    ShowHeader(CallFunc_HeaderOf_Name, CallFunc_HeaderOf_Sub, CallFunc_HeaderOf_Color, CallFunc_HeaderOf_Icon, CallFunc_HeaderOf_IsYou, CallFunc_HeaderOf_IsHost);
-                    ShowBuild(CallFunc_CodeOf_Code);
-                    CallFunc_EqualEqual_IntInt_ReturnValue_1 = UKismetMathLibrary::EqualEqual_IntInt(CallFunc_PerksOf_State, 0);
-                    if (CallFunc_EqualEqual_IntInt_ReturnValue_1) {
-                        ShowPerks();
+                    CallFunc_EqualEqual_StrStr_ReturnValue = UKismetStringLibrary::EqualEqual_StrStr(SigWork, LastSig);
+                    if (CallFunc_EqualEqual_StrStr_ReturnValue) {
+                        return;
                     } else {
-                        ShowNote(CallFunc_PerksOf_State == 1 ? FString("Not available. The host does not run this mod.") :
-                                 CallFunc_PerksOf_State == 3 ? FString("Not available. The game does not share this player's perks.") :
-                                 FString("Waiting for the host..."));
+                        LastSig = SigWork;
+                        Code = CallFunc_CodeOf_Code;
+                        TakeTitle = CallFunc_HeaderOf_Name;
+                        PushData();
+                        ShowHeader(CallFunc_HeaderOf_Name, CallFunc_HeaderOf_Sub, CallFunc_HeaderOf_Color, CallFunc_HeaderOf_Icon, CallFunc_HeaderOf_IsYou, CallFunc_HeaderOf_IsHost);
+                        ShowBuild(CallFunc_CodeOf_Code);
+                        CallFunc_EqualEqual_IntInt_ReturnValue_2 = UKismetMathLibrary::EqualEqual_IntInt(CallFunc_PerksOf_State, 0);
+                        if (CallFunc_EqualEqual_IntInt_ReturnValue_2) {
+                            ShowPerks();
+                        } else {
+                            ShowNote(UKismetMathLibrary::SelectString("Not available. The host does not run this mod.", UKismetMathLibrary::SelectString("Not available. The game does not share this player's perks.", "Waiting for the host...", UKismetMathLibrary::EqualEqual_IntInt(CallFunc_PerksOf_State, 3)), UKismetMathLibrary::EqualEqual_IntInt(CallFunc_PerksOf_State, 1)));
+                        }
+                        Temp_byte_Variable_2 = ESlateVisibility::SelfHitTestInvisible;
+                        Temp_byte_Variable_3 = ESlateVisibility::Collapsed;
+                        CallFunc_Not_PreBool_ReturnValue = !CallFunc_HeaderOf_IsYou;
+                        TakeBtnSize->SetVisibility(CallFunc_Not_PreBool_ReturnValue == false ? Temp_byte_Variable_3 : CallFunc_Not_PreBool_ReturnValue == true ? Temp_byte_Variable_2 : K2Node_Select_Default_1);
+                        Temp_byte_Variable = ESlateVisibility::Visible;
+                        Temp_byte_Variable_1 = ESlateVisibility::Collapsed;
+                        CallFunc_Not_PreBool_ReturnValue = !CallFunc_HeaderOf_IsYou;
+                        TakeGap->SetVisibility(CallFunc_Not_PreBool_ReturnValue == false ? Temp_byte_Variable_1 : CallFunc_Not_PreBool_ReturnValue == true ? Temp_byte_Variable : K2Node_Select_Default);
+                        CallFunc_NotEqual_StrStr_ReturnValue = UKismetStringLibrary::NotEqual_StrStr(CallFunc_CodeOf_Code, "");
+                        TakeBtnWrap->SetIsEnabled(CallFunc_NotEqual_StrStr_ReturnValue);
+                        CallFunc_NotEqual_StrStr_ReturnValue = UKismetStringLibrary::NotEqual_StrStr(CallFunc_CodeOf_Code, "");
+                        CopyBtnWrap->SetIsEnabled(CallFunc_NotEqual_StrStr_ReturnValue);
+                        HasButtons = true;
+                        ApplyButtons();
+                        Body->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+                        return;
                     }
-                    Temp_byte_Variable_2 = ESlateVisibility::SelfHitTestInvisible;
-                    Temp_byte_Variable_3 = ESlateVisibility::Collapsed;
-                    CallFunc_Not_PreBool_ReturnValue = !CallFunc_HeaderOf_IsYou;
-                    TakeBtnSize->SetVisibility(CallFunc_Not_PreBool_ReturnValue == false ? Temp_byte_Variable_3 : CallFunc_Not_PreBool_ReturnValue == true ? Temp_byte_Variable_2 : K2Node_Select_Default_1);
-                    Temp_byte_Variable = ESlateVisibility::Visible;
-                    Temp_byte_Variable_1 = ESlateVisibility::Collapsed;
-                    CallFunc_Not_PreBool_ReturnValue = !CallFunc_HeaderOf_IsYou;
-                    TakeGap->SetVisibility(CallFunc_Not_PreBool_ReturnValue == false ? Temp_byte_Variable_1 : CallFunc_Not_PreBool_ReturnValue == true ? Temp_byte_Variable : K2Node_Select_Default);
-                    CallFunc_NotEqual_StrStr_ReturnValue = UKismetStringLibrary::NotEqual_StrStr(CallFunc_CodeOf_Code, "");
-                    TakeBtnWrap->SetIsEnabled(CallFunc_NotEqual_StrStr_ReturnValue);
-                    CallFunc_NotEqual_StrStr_ReturnValue = UKismetStringLibrary::NotEqual_StrStr(CallFunc_CodeOf_Code, "");
-                    CopyBtnWrap->SetIsEnabled(CallFunc_NotEqual_StrStr_ReturnValue);
-                    HasButtons = true;
-                    ApplyButtons();
-                    Body->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-                    return;
                 }
             }
         }
@@ -262,8 +201,8 @@ void DB_Column::ShowCode(FString NewCode, FString Title) {
 
 void DB_Column::Clear() {
     Body->SetVisibility(ESlateVisibility::Hidden);
-    FpPlayer = nullptr;
     LastSig = "";
+    FpPlayer = nullptr;
     Code = "";
     TakeTitle = "";
     return;
@@ -271,7 +210,129 @@ void DB_Column::Clear() {
 
 void DB_Column::SetCompact(bool On) {
     Compact = On;
+    Root->SetHeightOverride(UKismetMathLibrary::SelectFloat(940.0f, 990.0f, On));
     ApplyButtons();
+    return;
+}
+
+void DB_Column::SameAsLast(AFSDPlayerState* Player, bool& Same) {
+    bool CallFunc_Array_Identical_ReturnValue;
+    bool CallFunc_Array_Identical_ReturnValue_1;
+    bool CallFunc_Array_Identical_ReturnValue_3;
+    bool CallFunc_Array_Identical_ReturnValue_4;
+    bool CallFunc_Array_Identical_ReturnValue_5;
+    bool CallFunc_Array_Identical_ReturnValue_6;
+    int32 CallFunc_Array_Length_ReturnValue;
+    bool CallFunc_BooleanAND_ReturnValue_10;
+    bool CallFunc_BooleanAND_ReturnValue_9;
+    bool CallFunc_EqualEqual_BoolBool_ReturnValue_1;
+    bool CallFunc_EqualEqual_IntInt_ReturnValue_2;
+    bool CallFunc_EqualEqual_IntInt_ReturnValue_4;
+    bool CallFunc_EqualEqual_ObjectObject_ReturnValue_2;
+    UFSDSaveGame* CallFunc_GetFSDSaveGame_ReturnValue;
+    float CallFunc_GetGameTimeSinceCreation_ReturnValue;
+    FString CallFunc_GetPlayerName_ReturnValue;
+    float CallFunc_GetRealTimeSeconds_ReturnValue;
+    UPlayerCharacterID* CallFunc_GetSelectedCharacterID_ReturnValue;
+    int32 CallFunc_GetSelectedCharacterLevel_ReturnValue;
+    bool CallFunc_IsServer_ReturnValue;
+    bool CallFunc_IsValid_ReturnValue;
+    bool CallFunc_IsValid_ReturnValue_1;
+    bool CallFunc_IsValid_ReturnValue_3;
+    bool CallFunc_IsValid_ReturnValue_4;
+    bool CallFunc_IsValid_ReturnValue_5;
+    bool CallFunc_Less_FloatFloat_ReturnValue;
+    DB_BuildShare_v2* CallFunc_LinkFor_Link;
+    AFSDPlayerState* CallFunc_LocalPS_PS;
+    Data->LocalPS(CallFunc_LocalPS_PS);
+    LoadTmp = -1;
+    CallFunc_GetSelectedCharacterID_ReturnValue = Player->GetSelectedCharacterID();
+    CallFunc_IsValid_ReturnValue_1 = UKismetSystemLibrary::IsValid(CallFunc_GetSelectedCharacterID_ReturnValue);
+    CallFunc_GetFSDSaveGame_ReturnValue = UGameFunctionLibrary::GetFSDSaveGame(this);
+    CallFunc_BooleanAND_ReturnValue_9 = UKismetSystemLibrary::IsValid(CallFunc_GetFSDSaveGame_ReturnValue) && CallFunc_IsValid_ReturnValue_1;
+    if (CallFunc_BooleanAND_ReturnValue_9) {
+        CallFunc_GetSelectedCharacterID_ReturnValue = Player->GetSelectedCharacterID();
+        CallFunc_GetFSDSaveGame_ReturnValue = UGameFunctionLibrary::GetFSDSaveGame(this);
+        LoadTmp = CallFunc_GetFSDSaveGame_ReturnValue->GetSelectedLoadoutIndex(CallFunc_GetSelectedCharacterID_ReturnValue);
+    }
+    CallFunc_GetSelectedCharacterLevel_ReturnValue = Player->GetSelectedCharacterLevel();
+    CallFunc_GetPlayerName_ReturnValue = Player->GetPlayerName();
+    CallFunc_GetSelectedCharacterID_ReturnValue = Player->GetSelectedCharacterID();
+    CallFunc_EqualEqual_IntInt_ReturnValue_2 = UKismetMathLibrary::EqualEqual_IntInt(LoadTmp, FpLoadout);
+    CallFunc_BooleanAND_ReturnValue_10 = UKismetMathLibrary::BooleanAND(UKismetMathLibrary::BooleanAND(UKismetMathLibrary::EqualEqual_ObjectObject(Player, FpPlayer) && UKismetMathLibrary::EqualEqual_ObjectObject(CallFunc_GetSelectedCharacterID_ReturnValue, FpClass), UKismetStringLibrary::EqualEqual_StrStr(CallFunc_GetPlayerName_ReturnValue, FpName)) && UKismetMathLibrary::EqualEqual_IntInt(CallFunc_GetSelectedCharacterLevel_ReturnValue, FpLevel), UKismetMathLibrary::EqualEqual_BoolBool(Player->bIsServer, FpHost));
+    CallFunc_GetRealTimeSeconds_ReturnValue = UGameplayStatics::GetRealTimeSeconds(this);
+    CallFunc_EqualEqual_ObjectObject_ReturnValue_2 = UKismetMathLibrary::EqualEqual_ObjectObject(Player, CallFunc_LocalPS_PS);
+    CallFunc_EqualEqual_BoolBool_ReturnValue_1 = UKismetMathLibrary::EqualEqual_BoolBool(CallFunc_EqualEqual_ObjectObject_ReturnValue_2, FpYou);
+    CallFunc_EqualEqual_IntInt_ReturnValue_4 = UKismetMathLibrary::EqualEqual_IntInt(Data->Revision, FpRev);
+    CallFunc_GetGameTimeSinceCreation_ReturnValue = Data->GetGameTimeSinceCreation();
+    CallFunc_Less_FloatFloat_ReturnValue = UKismetMathLibrary::Less_FloatFloat(CallFunc_GetGameTimeSinceCreation_ReturnValue, 10.0f);
+    CallFunc_IsValid_ReturnValue_5 = UKismetSystemLibrary::IsValid(Data->HexBg);
+    SameTmp = CallFunc_BooleanAND_ReturnValue_10 && UKismetMathLibrary::EqualEqual_BoolBool(CallFunc_IsValid_ReturnValue_5, FpHex) && UKismetMathLibrary::EqualEqual_BoolBool(CallFunc_Less_FloatFloat_ReturnValue, FpEarly) && CallFunc_EqualEqual_BoolBool_ReturnValue_1 && CallFunc_EqualEqual_IntInt_ReturnValue_2 && CallFunc_EqualEqual_IntInt_ReturnValue_4 && UKismetMathLibrary::Less_FloatFloat(UKismetMathLibrary::Subtract_FloatFloat(CallFunc_GetRealTimeSeconds_ReturnValue, FpAt), 10.0f) && UKismetMathLibrary::Less_FloatFloat(UKismetMathLibrary::Subtract_FloatFloat(CallFunc_GetRealTimeSeconds_ReturnValue, FpSeen), 1.5f);
+    CallFunc_GetRealTimeSeconds_ReturnValue = UGameplayStatics::GetRealTimeSeconds(this);
+    FpSeen = CallFunc_GetRealTimeSeconds_ReturnValue;
+    CallFunc_IsValid_ReturnValue = UKismetSystemLibrary::IsValid(Player->SaveGameStateComponent);
+    if (CallFunc_IsValid_ReturnValue) {
+        CallFunc_Array_Identical_ReturnValue = Player->SaveGameStateComponent->CharacterStats.Identical(FpStats);
+        CallFunc_Array_Identical_ReturnValue_1 = Player->SaveGameStateComponent->EquippedPerks.Identical(FpPerks);
+        SameTmp = UKismetMathLibrary::BooleanAND(SameTmp, Player->SaveGameStateComponent->ItemUpgradeSelections.Identical(FpSels)) && CallFunc_Array_Identical_ReturnValue_1 && CallFunc_Array_Identical_ReturnValue;
+        FpSels = Player->SaveGameStateComponent->ItemUpgradeSelections;
+        FpPerks = Player->SaveGameStateComponent->EquippedPerks;
+        FpStats = Player->SaveGameStateComponent->CharacterStats;
+    } else {
+        CallFunc_Array_Length_ReturnValue = FpPerks.Num();
+        SameTmp = UKismetMathLibrary::BooleanAND(SameTmp, UKismetMathLibrary::EqualEqual_IntInt(FpSels.Num(), 0)) && UKismetMathLibrary::EqualEqual_IntInt(CallFunc_Array_Length_ReturnValue, 0);
+        FpSels.Clear();
+        FpPerks.Clear();
+        FpStats.Clear();
+    }
+    CallFunc_IsValid_ReturnValue_3 = UKismetSystemLibrary::IsValid(Data->PerksOf_Share);
+    if (CallFunc_IsValid_ReturnValue_3) {
+        CallFunc_Array_Identical_ReturnValue_3 = Data->PerksOf_Share->Counts.Identical(FpShareCounts);
+        CallFunc_Array_Identical_ReturnValue_4 = Data->PerksOf_Share->Ranks.Identical(FpShareRanks);
+        CallFunc_Array_Identical_ReturnValue_5 = Data->PerksOf_Share->Perks.Identical(FpSharePerks);
+        CallFunc_Array_Identical_ReturnValue_6 = Data->PerksOf_Share->Classes.Identical(FpShareClasses);
+        SameTmp = UKismetMathLibrary::BooleanAND(SameTmp, Data->PerksOf_Share->Ids.Identical(FpShareIds)) && CallFunc_Array_Identical_ReturnValue_6 && CallFunc_Array_Identical_ReturnValue_5 && CallFunc_Array_Identical_ReturnValue_4 && CallFunc_Array_Identical_ReturnValue_3;
+        FpShareIds = Data->PerksOf_Share->Ids;
+        FpShareClasses = Data->PerksOf_Share->Classes;
+        FpSharePerks = Data->PerksOf_Share->Perks;
+        FpShareRanks = Data->PerksOf_Share->Ranks;
+        FpShareCounts = Data->PerksOf_Share->Counts;
+    } else {
+        CallFunc_IsServer_ReturnValue = UKismetSystemLibrary::IsServer(this);
+        CallFunc_GetGameTimeSinceCreation_ReturnValue = Data->GetGameTimeSinceCreation();
+        CallFunc_Less_FloatFloat_ReturnValue = UKismetMathLibrary::Less_FloatFloat(CallFunc_GetGameTimeSinceCreation_ReturnValue, 10.0f);
+        SameTmp = SameTmp && (CallFunc_IsServer_ReturnValue || !CallFunc_Less_FloatFloat_ReturnValue);
+    }
+    Data->LinkFor(Player, CallFunc_LinkFor_Link);
+    LinkTmp = "";
+    CallFunc_IsValid_ReturnValue_4 = UKismetSystemLibrary::IsValid(CallFunc_LinkFor_Link);
+    if (CallFunc_IsValid_ReturnValue_4) {
+        LinkTmp = UKismetStringLibrary::Concat_StrStr(CallFunc_LinkFor_Link->Code, UKismetMathLibrary::SelectString("+", "-", CallFunc_LinkFor_Link->PerksKnown));
+    }
+    SameTmp = UKismetMathLibrary::BooleanAND(SameTmp, UKismetStringLibrary::EqualEqual_StrStr(LinkTmp, FpLink));
+    FpLink = LinkTmp;
+    if (!SameTmp) {
+        FpPlayer = Player;
+        CallFunc_GetSelectedCharacterID_ReturnValue = Player->GetSelectedCharacterID();
+        FpClass = CallFunc_GetSelectedCharacterID_ReturnValue;
+        CallFunc_GetPlayerName_ReturnValue = Player->GetPlayerName();
+        FpName = CallFunc_GetPlayerName_ReturnValue;
+        CallFunc_GetSelectedCharacterLevel_ReturnValue = Player->GetSelectedCharacterLevel();
+        FpLevel = CallFunc_GetSelectedCharacterLevel_ReturnValue;
+        FpHost = Player->bIsServer;
+        CallFunc_IsValid_ReturnValue_5 = UKismetSystemLibrary::IsValid(Data->HexBg);
+        FpHex = CallFunc_IsValid_ReturnValue_5;
+        CallFunc_GetGameTimeSinceCreation_ReturnValue = Data->GetGameTimeSinceCreation();
+        CallFunc_Less_FloatFloat_ReturnValue = UKismetMathLibrary::Less_FloatFloat(CallFunc_GetGameTimeSinceCreation_ReturnValue, 10.0f);
+        FpEarly = CallFunc_Less_FloatFloat_ReturnValue;
+        CallFunc_EqualEqual_ObjectObject_ReturnValue_2 = UKismetMathLibrary::EqualEqual_ObjectObject(Player, CallFunc_LocalPS_PS);
+        FpYou = CallFunc_EqualEqual_ObjectObject_ReturnValue_2;
+        FpLoadout = LoadTmp;
+        FpRev = Data->Revision;
+        CallFunc_GetRealTimeSeconds_ReturnValue = UGameplayStatics::GetRealTimeSeconds(this);
+        FpAt = CallFunc_GetRealTimeSeconds_ReturnValue;
+    }
+    Same = SameTmp;
     return;
 }
 
@@ -282,6 +343,7 @@ void DB_Column::PushData() {
     Gear2->Data = Data;
     Gear3->Data = Data;
     Gear4->Data = Data;
+    Gear5->Data = Data;
     P1->Data = Data;
     P2->Data = Data;
     P3->Data = Data;
@@ -330,54 +392,63 @@ void DB_Column::ShowBuild(FString BuildCode) {
     TArray<int32> CallFunc_DecodeSlot_Choices_3;
     TArray<int32> CallFunc_DecodeSlot_Choices_4;
     TArray<int32> CallFunc_DecodeSlot_Choices_5;
+    TArray<int32> CallFunc_DecodeSlot_Choices_6;
     FString CallFunc_DecodeSlot_Digits;
     FString CallFunc_DecodeSlot_Digits_1;
     FString CallFunc_DecodeSlot_Digits_2;
     FString CallFunc_DecodeSlot_Digits_3;
     FString CallFunc_DecodeSlot_Digits_4;
     FString CallFunc_DecodeSlot_Digits_5;
+    FString CallFunc_DecodeSlot_Digits_6;
     bool CallFunc_DecodeSlot_Found;
     bool CallFunc_DecodeSlot_Found_1;
     bool CallFunc_DecodeSlot_Found_2;
     bool CallFunc_DecodeSlot_Found_3;
     bool CallFunc_DecodeSlot_Found_4;
     bool CallFunc_DecodeSlot_Found_5;
+    bool CallFunc_DecodeSlot_Found_6;
     UItemID* CallFunc_DecodeSlot_Item;
     UItemID* CallFunc_DecodeSlot_Item_1;
     UItemID* CallFunc_DecodeSlot_Item_2;
     UItemID* CallFunc_DecodeSlot_Item_3;
     UItemID* CallFunc_DecodeSlot_Item_4;
     UItemID* CallFunc_DecodeSlot_Item_5;
+    UItemID* CallFunc_DecodeSlot_Item_6;
     UOverclockUpgrade* CallFunc_DecodeSlot_Overclock;
     UOverclockUpgrade* CallFunc_DecodeSlot_Overclock_1;
     UOverclockUpgrade* CallFunc_DecodeSlot_Overclock_2;
     UOverclockUpgrade* CallFunc_DecodeSlot_Overclock_3;
     UOverclockUpgrade* CallFunc_DecodeSlot_Overclock_4;
     UOverclockUpgrade* CallFunc_DecodeSlot_Overclock_5;
+    UOverclockUpgrade* CallFunc_DecodeSlot_Overclock_6;
     bool CallFunc_DecodeSlot_UnknownOc;
     bool CallFunc_DecodeSlot_UnknownOc_1;
     bool CallFunc_DecodeSlot_UnknownOc_2;
     bool CallFunc_DecodeSlot_UnknownOc_3;
     bool CallFunc_DecodeSlot_UnknownOc_4;
     bool CallFunc_DecodeSlot_UnknownOc_5;
+    bool CallFunc_DecodeSlot_UnknownOc_6;
     UItemID* K2Node_Select_Default;
     UItemID* K2Node_Select_Default_1;
     UItemID* K2Node_Select_Default_2;
     UItemID* K2Node_Select_Default_3;
     UItemID* K2Node_Select_Default_4;
     UItemID* K2Node_Select_Default_5;
-    Data->DecodeSlot(BuildCode, 0, CallFunc_DecodeSlot_Item_5, CallFunc_DecodeSlot_Choices_5, CallFunc_DecodeSlot_Overclock_5, CallFunc_DecodeSlot_Digits_5, CallFunc_DecodeSlot_Found_5, CallFunc_DecodeSlot_UnknownOc_5);
-    Card1->Show(CallFunc_DecodeSlot_Found_5 == false ? nullptr : CallFunc_DecodeSlot_Found_5 == true ? CallFunc_DecodeSlot_Item_5 : K2Node_Select_Default_5, CallFunc_DecodeSlot_Choices_5, CallFunc_DecodeSlot_Overclock_5, "", CallFunc_DecodeSlot_UnknownOc_5);
-    Data->DecodeSlot(BuildCode, 1, CallFunc_DecodeSlot_Item_4, CallFunc_DecodeSlot_Choices_4, CallFunc_DecodeSlot_Overclock_4, CallFunc_DecodeSlot_Digits_4, CallFunc_DecodeSlot_Found_4, CallFunc_DecodeSlot_UnknownOc_4);
-    Card2->Show(CallFunc_DecodeSlot_Found_4 == false ? nullptr : CallFunc_DecodeSlot_Found_4 == true ? CallFunc_DecodeSlot_Item_4 : K2Node_Select_Default_4, CallFunc_DecodeSlot_Choices_4, CallFunc_DecodeSlot_Overclock_4, "", CallFunc_DecodeSlot_UnknownOc_4);
-    Data->DecodeSlot(BuildCode, 2, CallFunc_DecodeSlot_Item_3, CallFunc_DecodeSlot_Choices_3, CallFunc_DecodeSlot_Overclock_3, CallFunc_DecodeSlot_Digits_3, CallFunc_DecodeSlot_Found_3, CallFunc_DecodeSlot_UnknownOc_3);
-    Gear1->Show("TRAVERSAL", CallFunc_DecodeSlot_Found_3 == false ? nullptr : CallFunc_DecodeSlot_Found_3 == true ? CallFunc_DecodeSlot_Item_3 : K2Node_Select_Default_3, CallFunc_DecodeSlot_Choices_3);
-    Data->DecodeSlot(BuildCode, 3, CallFunc_DecodeSlot_Item_2, CallFunc_DecodeSlot_Choices_2, CallFunc_DecodeSlot_Overclock_2, CallFunc_DecodeSlot_Digits_2, CallFunc_DecodeSlot_Found_2, CallFunc_DecodeSlot_UnknownOc_2);
-    Gear2->Show("SUPPORT", CallFunc_DecodeSlot_Found_2 == false ? nullptr : CallFunc_DecodeSlot_Found_2 == true ? CallFunc_DecodeSlot_Item_2 : K2Node_Select_Default_2, CallFunc_DecodeSlot_Choices_2);
-    Data->DecodeSlot(BuildCode, 4, CallFunc_DecodeSlot_Item_1, CallFunc_DecodeSlot_Choices_1, CallFunc_DecodeSlot_Overclock_1, CallFunc_DecodeSlot_Digits_1, CallFunc_DecodeSlot_Found_1, CallFunc_DecodeSlot_UnknownOc_1);
-    Gear3->Show("ARMOR", CallFunc_DecodeSlot_Found_1 == false ? nullptr : CallFunc_DecodeSlot_Found_1 == true ? CallFunc_DecodeSlot_Item_1 : K2Node_Select_Default_1, CallFunc_DecodeSlot_Choices_1);
-    Data->DecodeSlot(BuildCode, 5, CallFunc_DecodeSlot_Item, CallFunc_DecodeSlot_Choices, CallFunc_DecodeSlot_Overclock, CallFunc_DecodeSlot_Digits, CallFunc_DecodeSlot_Found, CallFunc_DecodeSlot_UnknownOc);
-    Gear4->Show("GRENADE", CallFunc_DecodeSlot_Found == false ? nullptr : CallFunc_DecodeSlot_Found == true ? CallFunc_DecodeSlot_Item : K2Node_Select_Default, CallFunc_DecodeSlot_Choices);
+    UItemID* K2Node_Select_Default_6;
+    Data->DecodeSlot(BuildCode, 0, CallFunc_DecodeSlot_Item_6, CallFunc_DecodeSlot_Choices_6, CallFunc_DecodeSlot_Overclock_6, CallFunc_DecodeSlot_Digits_6, CallFunc_DecodeSlot_Found_6, CallFunc_DecodeSlot_UnknownOc_6);
+    Card1->Show(CallFunc_DecodeSlot_Found_6 == false ? nullptr : CallFunc_DecodeSlot_Found_6 == true ? CallFunc_DecodeSlot_Item_6 : K2Node_Select_Default_6, CallFunc_DecodeSlot_Choices_6, CallFunc_DecodeSlot_Overclock_6, "", CallFunc_DecodeSlot_UnknownOc_6);
+    Data->DecodeSlot(BuildCode, 1, CallFunc_DecodeSlot_Item_5, CallFunc_DecodeSlot_Choices_5, CallFunc_DecodeSlot_Overclock_5, CallFunc_DecodeSlot_Digits_5, CallFunc_DecodeSlot_Found_5, CallFunc_DecodeSlot_UnknownOc_5);
+    Card2->Show(CallFunc_DecodeSlot_Found_5 == false ? nullptr : CallFunc_DecodeSlot_Found_5 == true ? CallFunc_DecodeSlot_Item_5 : K2Node_Select_Default_5, CallFunc_DecodeSlot_Choices_5, CallFunc_DecodeSlot_Overclock_5, "", CallFunc_DecodeSlot_UnknownOc_5);
+    Data->DecodeSlot(BuildCode, 2, CallFunc_DecodeSlot_Item_4, CallFunc_DecodeSlot_Choices_4, CallFunc_DecodeSlot_Overclock_4, CallFunc_DecodeSlot_Digits_4, CallFunc_DecodeSlot_Found_4, CallFunc_DecodeSlot_UnknownOc_4);
+    Gear1->Show("TRAVERSAL", CallFunc_DecodeSlot_Found_4 == false ? nullptr : CallFunc_DecodeSlot_Found_4 == true ? CallFunc_DecodeSlot_Item_4 : K2Node_Select_Default_4, CallFunc_DecodeSlot_Choices_4);
+    Data->DecodeSlot(BuildCode, 3, CallFunc_DecodeSlot_Item_3, CallFunc_DecodeSlot_Choices_3, CallFunc_DecodeSlot_Overclock_3, CallFunc_DecodeSlot_Digits_3, CallFunc_DecodeSlot_Found_3, CallFunc_DecodeSlot_UnknownOc_3);
+    Gear2->Show("SUPPORT", CallFunc_DecodeSlot_Found_3 == false ? nullptr : CallFunc_DecodeSlot_Found_3 == true ? CallFunc_DecodeSlot_Item_3 : K2Node_Select_Default_3, CallFunc_DecodeSlot_Choices_3);
+    Data->DecodeSlot(BuildCode, 4, CallFunc_DecodeSlot_Item_2, CallFunc_DecodeSlot_Choices_2, CallFunc_DecodeSlot_Overclock_2, CallFunc_DecodeSlot_Digits_2, CallFunc_DecodeSlot_Found_2, CallFunc_DecodeSlot_UnknownOc_2);
+    Gear3->Show("ARMOR", CallFunc_DecodeSlot_Found_2 == false ? nullptr : CallFunc_DecodeSlot_Found_2 == true ? CallFunc_DecodeSlot_Item_2 : K2Node_Select_Default_2, CallFunc_DecodeSlot_Choices_2);
+    Data->DecodeSlot(BuildCode, 5, CallFunc_DecodeSlot_Item_1, CallFunc_DecodeSlot_Choices_1, CallFunc_DecodeSlot_Overclock_1, CallFunc_DecodeSlot_Digits_1, CallFunc_DecodeSlot_Found_1, CallFunc_DecodeSlot_UnknownOc_1);
+    Gear4->Show("GRENADE", CallFunc_DecodeSlot_Found_1 == false ? nullptr : CallFunc_DecodeSlot_Found_1 == true ? CallFunc_DecodeSlot_Item_1 : K2Node_Select_Default_1, CallFunc_DecodeSlot_Choices_1);
+    Data->DecodeSlot(BuildCode, 6, CallFunc_DecodeSlot_Item, CallFunc_DecodeSlot_Choices, CallFunc_DecodeSlot_Overclock, CallFunc_DecodeSlot_Digits, CallFunc_DecodeSlot_Found, CallFunc_DecodeSlot_UnknownOc);
+    Gear5->Show("MELEE", CallFunc_DecodeSlot_Found == false ? nullptr : CallFunc_DecodeSlot_Found == true ? CallFunc_DecodeSlot_Item : K2Node_Select_Default, CallFunc_DecodeSlot_Choices);
     return;
 }
 

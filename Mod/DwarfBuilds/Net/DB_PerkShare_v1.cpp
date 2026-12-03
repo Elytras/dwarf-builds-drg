@@ -5,15 +5,19 @@ namespace Net {
 
 void DB_PerkShare_v1::ReceiveBeginPlay() {
     bool CallFunc_BooleanAND_ReturnValue;
+    DB_Data* CallFunc_GetActorOfClass_ReturnValue;
+    bool CallFunc_IsValid_ReturnValue;
     FTimerHandle CallFunc_K2_SetTimer_ReturnValue;
     CallFunc_BooleanAND_ReturnValue = UKismetMathLibrary::BooleanAND(HasAuthority(), UKismetSystemLibrary::IsServer(this));
-    // The host: DB_Data.HostSync a moment later starts the Collect timer when a player needs the table (one who sent
-    // no build), and stops it when nobody does.
     if (CallFunc_BooleanAND_ReturnValue) {
-        AActor* Data = UGameplayStatics::GetActorOfClass(this, DB_Data::StaticClass());
-        if (UKismetSystemLibrary::IsValid(Data))
-            CallFunc_K2_SetTimer_ReturnValue = UKismetSystemLibrary::K2_SetTimer(Data, "HostSync", 0.3f, false, 0.0f, 0.0f);
-        return;
+        CallFunc_GetActorOfClass_ReturnValue = (DB_Data*)UGameplayStatics::GetActorOfClass(this, DB_Data::StaticClass());
+        CallFunc_IsValid_ReturnValue = UKismetSystemLibrary::IsValid(CallFunc_GetActorOfClass_ReturnValue);
+        if (CallFunc_IsValid_ReturnValue) {
+            CallFunc_K2_SetTimer_ReturnValue = UKismetSystemLibrary::K2_SetTimer(CallFunc_GetActorOfClass_ReturnValue, "HostSync", 0.3f, false, 0.0f, 0.0f);
+            return;
+        } else {
+            return;
+        }
     } else {
         return;
     }

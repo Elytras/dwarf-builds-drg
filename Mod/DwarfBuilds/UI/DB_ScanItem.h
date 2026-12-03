@@ -1,0 +1,100 @@
+﻿// Decompiled from /Game/_DwarfBuilds/UI/DB_ScanItem by AssetGen/tools/bpdecomp.py; edit freely, it is source now.
+#pragma once
+#include "../DwarfBuilds.h"
+namespace UI {
+class DB_ScanItem : public UUserWidget {
+public:
+    UE_WIDGET(UVerticalBox, Root);
+    UE_WIDGET(USizeBox, SilBox);
+    UE_WIDGET(UScaleBox, SilScale);
+    UE_WIDGET(UOverlay, Sil);
+    UE_WIDGET(UImage, SilFill);
+    UE_WIDGET(UImage, SilLine);
+    UE_WIDGET(UVerticalBox, Label);
+    UE_WIDGET(UImage, Rule);
+    UE_WIDGET(UBorder, Plate);
+    UE_WIDGET(UVerticalBox, Texts);
+    UE_WIDGET(UTextBlock, NameText);
+    UE_WIDGET(UHorizontalBox, OcRow);
+    UE_WIDGET(USizeBox, OcBox);
+    UE_WIDGET(UOverlay, OcStack);
+    UE_WIDGET(UImage, OcFrame);
+    UE_WIDGET(UImage, OcIcon);
+    UE_WIDGET(UTextBlock, OcName);
+    DB_Data* Data;
+    DB_ScanItem() {
+        Root->Visibility = ESlateVisibility::HitTestInvisible;
+        UVerticalBoxSlot *SilBox_Slot = Cast<UVerticalBoxSlot>(Root->AddChild(SilBox));
+        SilBox_Slot->HorizontalAlignment = EHorizontalAlignment::HAlign_Center;
+        SilBox->WidthOverride = 290.0f;
+        SilBox->HeightOverride = 110.0f;
+        SilBox->bOverride_WidthOverride = true;
+        SilBox->bOverride_HeightOverride = true;
+        SilBox->AddChild(SilScale);
+        SilScale->AddChild(Sil);
+        UOverlaySlot *SilFill_Slot = Cast<UOverlaySlot>(Sil->AddChild(SilFill));
+        SilFill_Slot->HorizontalAlignment = EHorizontalAlignment::HAlign_Fill;
+        SilFill_Slot->VerticalAlignment = EVerticalAlignment::VAlign_Fill;
+        SilFill->Visibility = ESlateVisibility::HitTestInvisible;
+        SilFill->RenderOpacity = 0.4f;
+        UOverlaySlot *SilLine_Slot = Cast<UOverlaySlot>(Sil->AddChild(SilLine));
+        SilLine_Slot->HorizontalAlignment = EHorizontalAlignment::HAlign_Fill;
+        SilLine_Slot->VerticalAlignment = EVerticalAlignment::VAlign_Fill;
+        SilLine->Visibility = ESlateVisibility::HitTestInvisible;
+        UVerticalBoxSlot *Label_Slot = Cast<UVerticalBoxSlot>(Root->AddChild(Label));
+        Label_Slot->Padding.Top = 4.0f;
+        Label_Slot->HorizontalAlignment = EHorizontalAlignment::HAlign_Center;
+        Label->AddChild(Rule);
+        Rule->Brush.ImageSize = FVector2D(8.0f, 2.0f);
+        Rule->Visibility = ESlateVisibility::HitTestInvisible;
+        Label->AddChild(Plate);
+        Plate->Padding.Left = 12.0f;
+        Plate->Padding.Top = 4.0f;
+        Plate->Padding.Right = 12.0f;
+        Plate->Padding.Bottom = 5.0f;
+        Plate->BrushColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.5f);
+        UBorderSlot *Texts_Slot = Cast<UBorderSlot>(Plate->AddChild(Texts));
+        Texts_Slot->Padding.Left = 12.0f;
+        Texts_Slot->Padding.Top = 4.0f;
+        Texts_Slot->Padding.Right = 12.0f;
+        Texts_Slot->Padding.Bottom = 5.0f;
+        UVerticalBoxSlot *NameText_Slot = Cast<UVerticalBoxSlot>(Texts->AddChild(NameText));
+        NameText_Slot->HorizontalAlignment = EHorizontalAlignment::HAlign_Center;
+        NameText->Text = "ITEM";
+        NameText->Font.FontObject = &Assets::Art::Fonts::Rift_Soft;
+        NameText->Font.TypefaceFontName = "Rift Soft Bold";
+        NameText->Font.Size = 21;
+        NameText->ShadowColorAndOpacity = FLinearColor(0.0f, 0.0f, 0.0f, 0.85f);
+        NameText->Justification = ETextJustify::Center;
+        UVerticalBoxSlot *OcRow_Slot = Cast<UVerticalBoxSlot>(Texts->AddChild(OcRow));
+        OcRow_Slot->Padding.Top = 1.0f;
+        OcRow_Slot->HorizontalAlignment = EHorizontalAlignment::HAlign_Center;
+        UHorizontalBoxSlot *OcBox_Slot = Cast<UHorizontalBoxSlot>(OcRow->AddChild(OcBox));
+        OcBox_Slot->Padding.Right = 6.0f;
+        OcBox_Slot->VerticalAlignment = EVerticalAlignment::VAlign_Center;
+        OcBox->WidthOverride = 30.0f;
+        OcBox->HeightOverride = 30.0f;
+        OcBox->bOverride_WidthOverride = true;
+        OcBox->bOverride_HeightOverride = true;
+        OcBox->AddChild(OcStack);
+        UOverlaySlot *OcFrame_Slot = Cast<UOverlaySlot>(OcStack->AddChild(OcFrame));
+        OcFrame_Slot->HorizontalAlignment = EHorizontalAlignment::HAlign_Fill;
+        OcFrame_Slot->VerticalAlignment = EVerticalAlignment::VAlign_Fill;
+        OcFrame->Visibility = ESlateVisibility::HitTestInvisible;
+        UOverlaySlot *OcIcon_Slot = Cast<UOverlaySlot>(OcStack->AddChild(OcIcon));
+        OcIcon_Slot->HorizontalAlignment = EHorizontalAlignment::HAlign_Center;
+        OcIcon_Slot->VerticalAlignment = EVerticalAlignment::VAlign_Center;
+        OcIcon->Brush.ImageSize = FVector2D(20.0f, 20.0f);
+        OcIcon->Visibility = ESlateVisibility::HitTestInvisible;
+        UHorizontalBoxSlot *OcName_Slot = Cast<UHorizontalBoxSlot>(OcRow->AddChild(OcName));
+        OcName_Slot->VerticalAlignment = EVerticalAlignment::VAlign_Center;
+        OcName->Text = "NO OVERCLOCK";
+        OcName->ColorAndOpacity.SpecifiedColor = FLinearColor(0.36625f, 0.30947f, 0.19462f, 1.0f);
+        OcName->Font.FontObject = &Assets::Art::Fonts::Carbon;
+        OcName->Font.TypefaceFontName = "2. Bold";
+        OcName->Font.Size = 14;
+        OcName->ShadowColorAndOpacity = FLinearColor(0.0f, 0.0f, 0.0f, 0.85f);
+    }
+    void Show(UItemID* Item, UOverclockUpgrade* Overclock, FLinearColor Tint, bool WithOc);
+};
+}   // namespace UI
