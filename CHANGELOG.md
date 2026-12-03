@@ -7,89 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- This fork builds upstream 0.8.0 from C++ with AssetGen (README, NOTES.md), from sources decompiled out of the
-  0.8.0 pak. It behaves as 0.8.0 does and shares its network surface. The earlier fork build (0.2.0 as a page of
-  Elytras Mod Manager's hub, which needed EMM and had no key) is gone: the window opens on B, and any hub lists the
-  mod's settings page.
-
-## [0.8.0] - 2026-12-03
-
-### Changed
-
-- Released for the new Deep Rock Galactic season. Nothing else changed.
-
-## [0.7.0] - 2026-11-30
+Based on upstream 0.8.0, whose network surface it keeps: a lobby can mix this build, any upstream release and
+players without the mod.
 
 ### Added
 
-- Build cards now show both pickaxe upgrade tiers below the grenade. Hover over an upgrade to see its details.
-
-## [0.6.1] - 2026-11-29
+- From upstream 0.4.0 to 0.6.0: the loadout scan. Hold the laser pointer on a teammate and their weapons with
+  overclocks, their grenade and their perks float around them. Its switch is a button on the Dwarf Builds page
+  (upstream has it on its Mod Hub page).
+- From upstream 0.7.0: build cards show both pickaxe upgrade tiers, below the grenade.
 
 ### Changed
 
-- Open the build browser and publish loadouts at https://dwarfbuilds.rodi.sh.
+- The builds are a page of Elytras Mod Manager's hub, in its widgets and look: tabs, filters and buttons in the hub's
+  palette, the players' columns side by side in the pane. Opening the hub on Dwarf Builds shows them at once. The
+  B key, its setting, the key picker, the separate window and the roster chips are gone. Needs EMM.
+- From upstream 0.6.1: the build website is https://dwarfbuilds.rodi.sh.
+- From upstream 0.2.0: a build is sent when it changes (the game's own events), not on a timer; the host keeps the
+  0.1.0 perk table up only while a player without this version is in the lobby; the class selection screen is
+  searched for only a short while after the level starts, a selection starts or a game window opens.
 
-## [0.6.0] - 2026-11-29
-
-### Added
-
-- You can turn the laser pointer loadout scan on or off in Mod Hub. It starts enabled and remembers your choice.
-
-## [0.5.0] - 2026-11-28
+- Built from C++ with AssetGen instead of the BPForge editor spec; no Unreal editor needed (README, NOTES.md).
+  Network-compatible with 0.1.0.
+- Every player's build and perks reach every client when the host runs this build: each player's mod sends its
+  own build to the host, which shares it with everyone (`DB_BuildShare_v2`, next to 0.1.0's unchanged perk table).
+- Perks the game does not share show as not available instead of an empty row.
+- The team window and the class selection overlay redraw only what changed, and the class selection screen is
+  no longer polled for the whole level.
 
 ### Fixed
 
-- Loadout items now fade in smoothly when you aim the laser pointer at a teammate.
-
-## [0.4.0] - 2026-11-23
-
-### Added
-
-- Loadout scan: hold the laser pointer on a teammate and their weapons with overclocks, their grenade and their
-  perks float around them in their class colour, tied to them by thin lines. It starts after the pointer rests
-  on the dwarf for a moment, follows the dwarf, dims when the pointer slips off and folds back into the dwarf
-  when you look away. It runs only while the laser pointer is out.
-
-## [0.3.0] - 2026-11-23
-
-### Fixed
-
-- B did nothing in missions for players who are not the host. The game gives each player a new player controller
-  on the way from the Space Rig into a mission, and a client gets it from the host a moment after the level
-  starts; the mod kept listening to the old one. It now moves to the new controller when it arrives (no new
-  timer).
-
-## [0.2.0] - 2026-11-23
-
-### Added
-
-- Every player's build and perks reach every client when the host runs this version: each player's mod sends its
-  own build to the host, which shares it with everyone (`DB_BuildShare_v2`). Works in one lobby with 0.1.0 and
-  with players without the mod.
-
-### Changed
-
-- Perks the game does not share show as "Not available" instead of an empty row.
-- A build is sent when it changes (the game's own events), not on a timer, and is worked out again only when the
-  loadout or perks in the save changed.
-- The team window works out a column and the roster strip again only when what they show changed.
-- No background timers: the mod looks for the class selection screen only for a short while after the level starts,
-  a class selection starts or a game window opens; the overlay refreshes itself only while it is on screen; the
-  host keeps the 0.1.0 perk table up only while a player without this version is in the lobby. The only timer left
-  runs once a second while the Dwarf Builds window is open.
-
-### Fixed
-
-- Clients saw empty perk rows for other players and often only part of the host's upgrades
-  ([#1](https://github.com/byrodi/dwarf-builds-drg/issues/1)).
-- TAKE BUILD cleared the slot's overclock or upgrade when the code named one this game version does not have. It
-  now keeps the slot's own and says so; the build shows UNKNOWN OVERCLOCK.
-
-Thanks to [Elytras](https://github.com/Elytras) for the report, the analysis and the relay design, which this
-version takes from their rewrite of the mod.
+- Under Mod Hub or Unified UI without Elytras Mod Manager the mod ran but no hub listed it, and it has no key. It is
+  now listed there with a page saying that the builds open in EMM 3's hub.
+- From upstream 0.2.0: TAKE BUILD cleared the slot's overclock or upgrade when the code named one this game version
+  does not have. It now keeps the slot's own and says so; the build shows UNKNOWN OVERCLOCK.
+- A code sent through the relay with a character no build code has is ignored.
+- The pak no longer ships its own copies of Mod Hub's interfaces (`/Game/_ModHub`), which could stand in for the
+  hub's real ones.
 
 ## [0.1.0] - 2026-11-22
 
@@ -105,13 +59,5 @@ version takes from their rewrite of the mod.
 - Mod Hub page to change the key that opens the window.
 - Works on the release game and on the experimental branch.
 
-[unreleased]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.8.0...HEAD
-[0.8.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.6.1...v0.7.0
-[0.6.1]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.6.0...v0.6.1
-[0.6.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.1.0...v0.2.0
+[unreleased]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/byrodi/dwarf-builds-drg/releases/tag/v0.1.0
