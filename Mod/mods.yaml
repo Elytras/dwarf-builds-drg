@@ -1,10 +1,10 @@
-﻿# Dwarf Builds as AssetGen C++: `python <AssetGen>/tools/bpbuild.py Mod <ue-mods>/BpMods/UeApi <assetgen>` (README "Building
-# from source"). Paths are relative to this folder. The UeApi must hold EMM's headers; DRG-Blueprint-Cpp-SDK's does not.
+﻿# Dwarf Builds as AssetGen C++: `python <AssetGen>/tools/bpbuild.py Mod <SDK>/UeApi <assetgen>` (README "Building
+# from source"). Paths are relative to this folder; the SDK is DRG-Blueprint-Cpp-SDK.
 mods:
   - name: DwarfBuilds
     sources: [DwarfBuilds/DwarfBuilds.cpp]
-    # The logo texture, cooked once by the UE editor for 0.1.0; AssetGen does not write textures.
+    # The logo texture, as upstream cooked it for 0.8.0; AssetGen does not write textures.
     bundle: [Bundle]
-    # The replicated surface: DB_PerkShare_v1 as 0.1.0 shipped it, and DB_BuildShare_v2. A build that changes or drops
-    # any of it is not packed, so a lobby can mix this build and the mod.io 0.1.0.
+    # The replicated surface: DB_PerkShare_v1 and DB_BuildShare_v2 as upstream 0.8.0 ships them. A build that changes or drops
+    # any of it is not packed, so a lobby can mix this build and the mod.io release.
     net_contract: netcontract.json
