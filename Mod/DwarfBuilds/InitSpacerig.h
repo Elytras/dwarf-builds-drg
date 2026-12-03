@@ -20,8 +20,9 @@ public:
     void DB_WindowOpened();
     void DB_SelectionStop();
     void DB_SelectionStart(ECharselectionCameraLocation selectionLocation);
-    void InpActEvt_AnyKey_K2Node_InputKeyEvent_0(FKey Key);
-    void InpActEvt_AnyKey_K2Node_InputKeyEvent_1(FKey Key);
+    // The decompiler drops a class's input key bindings: B (or the key from the hub page) is read from every key, down and up.
+    UE_INPUT_KEY("AnyKey", Pressed, NoConsume) void InpActEvt_AnyKey_K2Node_InputKeyEvent_0(FKey Key);
+    UE_INPUT_KEY("AnyKey", Released, NoConsume) void InpActEvt_AnyKey_K2Node_InputKeyEvent_1(FKey Key);
     void TryShow();
     void FindScreen();
     void SelectPoll();
