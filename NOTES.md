@@ -130,7 +130,10 @@ The page imports EMM's classes (`BasicButton`, `IHubLook`, the `Widget` service)
 interfaces too). With Mod Hub or Unified UI and no EMM (or mod.io's EMM 1.0.2, which has no hub and no `IHubLook`),
 `DB_Mod` spawns `DB_HubLite` instead when `/Game/_ModHub/IHubMod` loads: its page `DB_Notice` says the builds open in
 EMM 3's hub. Before 2026-12-03 nothing was listed there, which players reported as the mod not working (drgq
-`20261203-183213-dwarfbuilds-169161-modhub-no-emm`: `DB_Data` and `Mod_ModHub` in the world, no `DB_Hub`). Building needs a UeApi with EMM's headers:
+`20261203-183213-dwarfbuilds-169161-modhub-no-emm`: `DB_Data` and `Mod_ModHub` in the world, no `DB_Hub`).
+Seen in drgq on CL-169161 (e7d0cfb): under Mod Hub 1.2.5 without EMM, `DB_HubLite_C` is in Mod Hub's `RegisteredMods`
+(`20261203-184312-dwarfbuilds-lite-modhub-registered2`); with EMM, `DB_Hub` as before and no `DB_HubLite`
+(`20261203-183802-dwarfbuilds-lite-emm-control`). The notice page itself was not opened or shot in Mod Hub. Building needs a UeApi with EMM's headers:
 ue-mods' `BpMods/UeApi`.
 
 History: until 2026-11-23 the page held an OPEN DWARF BUILDS button that opened the old `UWindowWidget` over the hub
