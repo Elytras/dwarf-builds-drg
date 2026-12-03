@@ -12,8 +12,8 @@ included here as the `Web` submodule.
 
 ## Features
 
-- Every player's weapons, upgrades, overclocks, equipment and perks in one window, opened from the Dwarf Builds
-  page of [Mod Hub](https://mod.io/g/drg/m/mod-hub) (or Elytras Mod Manager, which lists Mod Hub mods too).
+- Every player's weapons, upgrades, overclocks, equipment and perks on the Dwarf Builds page of Elytras Mod
+  Manager's hub (EMM 3). Mod Hub or Unified UI without EMM show no page, and this build has no key of its own.
 - The class selection screen shows your team's builds next to yours.
 - Copy any build as a short code, or paste one to preview it.
 - TAKE BUILD saves a code into one of your loadouts, using only what you own.
@@ -47,8 +47,11 @@ in the Steam overlay.
 ## Installation
 
 Build it from source (below) and add the pak to [mint](https://github.com/trumank/mint) as a local mod, together
-with a Mod Hub: [Mod Hub](https://mod.io/g/drg/m/mod-hub) or Elytras Mod Manager. The window opens only from the
-hub's menu. The upstream release is on [mod.io](https://mod.io/g/drg/m/dwarf-builds).
+with Elytras Mod Manager 3 (the one with a hub, F7). The builds open only from EMM's hub: with
+[Mod Hub](https://mod.io/g/drg/m/mod-hub) or Unified UI alone, or with mod.io's Elytras mod manager 1.0.2 (which has
+no hub), the mod runs but is listed nowhere. Do not install it beside the upstream release from
+[mod.io](https://mod.io/g/drg/m/dwarf-builds): both ship the same `/Game/_DwarfBuilds` files, and only one of the two
+loads.
 
 ## Usage
 

@@ -1,5 +1,5 @@
-﻿# Dwarf Builds as AssetGen C++: `python <AssetGen>/tools/bpbuild.py Mod <SDK>/experimental/UeApi <assetgen>` (README "Building
-# from source"). Paths are relative to this folder; the SDK (DRG-Blueprint-Cpp-SDK) is cloned beside this repo.
+﻿# Dwarf Builds as AssetGen C++: `python <AssetGen>/tools/bpbuild.py Mod <ue-mods>/BpMods/UeApi <assetgen>` (README "Building
+# from source"). Paths are relative to this folder. The UeApi must hold EMM's headers; DRG-Blueprint-Cpp-SDK's does not.
 mods:
   - name: DwarfBuilds
     sources: [DwarfBuilds/DwarfBuilds.cpp]
