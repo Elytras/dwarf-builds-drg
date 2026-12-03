@@ -25,10 +25,8 @@ public:
     DB_Tip* ItemTip;
     UItemID* ItemTipFor;
     DB_GrenadeCard() {
-        Root->WidthOverride = 206.0f;
-        Root->HeightOverride = 91.0f;
-        Root->bOverride_WidthOverride = true;
-        Root->bOverride_HeightOverride = true;
+        Root->MinDesiredHeight = 91.0f;
+        Root->bOverride_MinDesiredHeight = true;
         Root->AddChild(Bg);
         Bg->Padding.Left = 0.0f;
         Bg->Padding.Top = 0.0f;

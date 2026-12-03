@@ -3,90 +3,40 @@
 
 namespace UI {
 
+// Runs only while the overlay is drawn, that is while the selection screen shows. It refreshes the overlay once a
+// second (Update), refits it when the screen's size changes, and redraws your column at once when your class or
+// loadout changes, and tells DB_Data, which sends the new build to the others. A gap since the last frame means the screen was hidden and is back: that counts as just shown.
 void DB_Select::Tick(FGeometry MyGeometry, float InDeltaTime) {
-    bool CallFunc_BooleanAND_ReturnValue;
-    bool CallFunc_BooleanAND_ReturnValue_1;
-    float CallFunc_BreakVector2D_X;
-    float CallFunc_BreakVector2D_Y;
-    bool CallFunc_EqualEqual_ObjectObject_ReturnValue;
-    UFSDSaveGame* CallFunc_GetFSDSaveGame_ReturnValue;
-    FVector2D CallFunc_GetLocalSize_ReturnValue;
-    float CallFunc_GetRealTimeSeconds_ReturnValue;
-    UPlayerCharacterID* CallFunc_GetSelectedCharacterID_ReturnValue;
-    int32 CallFunc_GetSelectedLoadoutIndex_ReturnValue;
-    bool CallFunc_GreaterEqual_FloatFloat_ReturnValue;
-    bool CallFunc_IsValid_ReturnValue;
-    bool CallFunc_IsValid_ReturnValue_1;
-    FTimerHandle CallFunc_K2_SetTimer_ReturnValue;
-    AFSDPlayerState* K2Node_DynamicCast_AsFSDPlayer_State;
-    bool K2Node_DynamicCast_bSuccess;
-    CallFunc_GetRealTimeSeconds_ReturnValue = UGameplayStatics::GetRealTimeSeconds(this);
-    TickShown = UKismetMathLibrary::Greater_FloatFloat(UKismetMathLibrary::Subtract_FloatFloat(CallFunc_GetRealTimeSeconds_ReturnValue, LastTick), 0.3f);
-    CallFunc_GetRealTimeSeconds_ReturnValue = UGameplayStatics::GetRealTimeSeconds(this);
-    LastTick = CallFunc_GetRealTimeSeconds_ReturnValue;
-    if (TickShown) {
-        CallFunc_GetRealTimeSeconds_ReturnValue = UGameplayStatics::GetRealTimeSeconds(this);
-        NextUpdate = UKismetMathLibrary::Add_FloatFloat(CallFunc_GetRealTimeSeconds_ReturnValue, 1.0f);
-        Refresh();
-        FindDesc();
-        HideDesc();
-    } else {
-        CallFunc_GetRealTimeSeconds_ReturnValue = UGameplayStatics::GetRealTimeSeconds(this);
-        CallFunc_GreaterEqual_FloatFloat_ReturnValue = UKismetMathLibrary::GreaterEqual_FloatFloat(CallFunc_GetRealTimeSeconds_ReturnValue, NextUpdate);
-        if (CallFunc_GreaterEqual_FloatFloat_ReturnValue) {
-            CallFunc_GetRealTimeSeconds_ReturnValue = UGameplayStatics::GetRealTimeSeconds(this);
-            NextUpdate = UKismetMathLibrary::Add_FloatFloat(CallFunc_GetRealTimeSeconds_ReturnValue, 1.0f);
-            Refresh();
-            HideDesc();
-        }
+    float Now = UGameplayStatics::GetRealTimeSeconds(this);
+    if (Now - LastTick > 0.3f) {
+        WasUp = false;
+        NextUpdate = 0.0f;
     }
-    CallFunc_GetLocalSize_ReturnValue = USlateBlueprintLibrary::GetLocalSize(MyGeometry);
-    UKismetMathLibrary::BreakVector2D(CallFunc_GetLocalSize_ReturnValue, CallFunc_BreakVector2D_X, CallFunc_BreakVector2D_Y);
-    CallFunc_BooleanAND_ReturnValue = UKismetMathLibrary::NearlyEqual_FloatFloat(CallFunc_BreakVector2D_X, ViewW, 0.5f) && UKismetMathLibrary::NearlyEqual_FloatFloat(CallFunc_BreakVector2D_Y, ViewH, 0.5f);
-    if (!CallFunc_BooleanAND_ReturnValue) {
-        CallFunc_GetLocalSize_ReturnValue = USlateBlueprintLibrary::GetLocalSize(MyGeometry);
-        UKismetMathLibrary::BreakVector2D(CallFunc_GetLocalSize_ReturnValue, CallFunc_BreakVector2D_X, CallFunc_BreakVector2D_Y);
-        ViewW = CallFunc_BreakVector2D_X;
-        CallFunc_GetLocalSize_ReturnValue = USlateBlueprintLibrary::GetLocalSize(MyGeometry);
-        UKismetMathLibrary::BreakVector2D(CallFunc_GetLocalSize_ReturnValue, CallFunc_BreakVector2D_X, CallFunc_BreakVector2D_Y);
-        ViewH = CallFunc_BreakVector2D_Y;
+    LastTick = Now;
+    if (Now >= NextUpdate) {
+        NextUpdate = Now + 1.0f;
+        bool Up;
+        bool Became;
+        Update(Up, Became);
+    }
+    FVector2D Size = USlateBlueprintLibrary::GetLocalSize(MyGeometry);
+    if (!UKismetMathLibrary::NearlyEqual_FloatFloat(Size.X, ViewW, 0.5f) ||
+        !UKismetMathLibrary::NearlyEqual_FloatFloat(Size.Y, ViewH, 0.5f)) {
+        ViewW = Size.X;
+        ViewH = Size.Y;
         FitScale(TeamCount);
     }
-    K2Node_DynamicCast_AsFSDPlayer_State = Cast<AFSDPlayerState>(GetOwningPlayer()->PlayerState);
-    K2Node_DynamicCast_bSuccess = K2Node_DynamicCast_AsFSDPlayer_State != nullptr;
-    if (K2Node_DynamicCast_bSuccess) {
-        CallFunc_GetFSDSaveGame_ReturnValue = UGameFunctionLibrary::GetFSDSaveGame(this);
-        CallFunc_IsValid_ReturnValue = UKismetSystemLibrary::IsValid(CallFunc_GetFSDSaveGame_ReturnValue);
-        if (CallFunc_IsValid_ReturnValue) {
-            CallFunc_GetFSDSaveGame_ReturnValue = UGameFunctionLibrary::GetFSDSaveGame(this);
-            CallFunc_GetSelectedCharacterID_ReturnValue = K2Node_DynamicCast_AsFSDPlayer_State->GetSelectedCharacterID();
-            CallFunc_EqualEqual_ObjectObject_ReturnValue = UKismetMathLibrary::EqualEqual_ObjectObject(CallFunc_GetSelectedCharacterID_ReturnValue, OwnClass);
-            CallFunc_GetSelectedLoadoutIndex_ReturnValue = CallFunc_GetFSDSaveGame_ReturnValue->GetSelectedLoadoutIndex(CallFunc_GetSelectedCharacterID_ReturnValue);
-            CallFunc_BooleanAND_ReturnValue_1 = CallFunc_EqualEqual_ObjectObject_ReturnValue && UKismetMathLibrary::EqualEqual_IntInt(CallFunc_GetSelectedLoadoutIndex_ReturnValue, OwnLoadout);
-            if (CallFunc_BooleanAND_ReturnValue_1) {
-                return;
-            } else {
-                CallFunc_GetSelectedCharacterID_ReturnValue = K2Node_DynamicCast_AsFSDPlayer_State->GetSelectedCharacterID();
-                OwnClass = CallFunc_GetSelectedCharacterID_ReturnValue;
-                CallFunc_GetFSDSaveGame_ReturnValue = UGameFunctionLibrary::GetFSDSaveGame(this);
-                CallFunc_GetSelectedCharacterID_ReturnValue = K2Node_DynamicCast_AsFSDPlayer_State->GetSelectedCharacterID();
-                CallFunc_GetSelectedLoadoutIndex_ReturnValue = CallFunc_GetFSDSaveGame_ReturnValue->GetSelectedLoadoutIndex(CallFunc_GetSelectedCharacterID_ReturnValue);
-                OwnLoadout = CallFunc_GetSelectedLoadoutIndex_ReturnValue;
-                Own->ShowPlayer(K2Node_DynamicCast_AsFSDPlayer_State);
-                CallFunc_IsValid_ReturnValue_1 = UKismetSystemLibrary::IsValid(Data);
-                if (CallFunc_IsValid_ReturnValue_1) {
-                    CallFunc_K2_SetTimer_ReturnValue = UKismetSystemLibrary::K2_SetTimer(Data, "HostSync", 0.3f, false, 0.0f, 0.0f);
-                    return;
-                } else {
-                    return;
-                }
-            }
-        } else {
-            return;
-        }
-    } else {
-        return;
-    }
+    AFSDPlayerState* PS = Cast<AFSDPlayerState>(GetOwningPlayer()->PlayerState);
+    if (PS == nullptr) return;
+    UFSDSaveGame* Save = UGameFunctionLibrary::GetFSDSaveGame(this);
+    if (!UKismetSystemLibrary::IsValid(Save)) return;
+    UPlayerCharacterID* Class = PS->GetSelectedCharacterID();
+    int32 Loadout = Save->GetSelectedLoadoutIndex(Class);
+    if (Class == OwnClass && Loadout == OwnLoadout) return;
+    OwnClass = Class;
+    OwnLoadout = Loadout;
+    Own->ShowPlayer(PS);
+    if (UKismetSystemLibrary::IsValid(Data)) UKismetSystemLibrary::K2_SetTimer(Data, "HostSync", 0.3f, false, 0.0f, 0.0f);
 }
 
 void DB_Select::AttachTo(UUserWidget* NewScreen, UCanvasPanel* NewCanvas, DB_Data* NewData, int32 Layer) {
@@ -191,11 +141,8 @@ void DB_Select::Update(bool& Up, bool& Became) {
         }
         if (UpTmp) {
             if (WasUp) {
-                Odd = !Odd;
-                if (Odd) {
-                    Refresh();
-                    HideDesc();
-                }
+                Refresh();
+                HideDesc();
             } else {
                 BecTmp = true;
                 WasUp = true;
@@ -236,6 +183,7 @@ void DB_Select::Detach() {
 
 void DB_Select::OnStop() {
     bool CallFunc_IsValid_ReturnValue;
+    WasUp = false;
     CallFunc_IsValid_ReturnValue = UKismetSystemLibrary::IsValid(Data);
     if (CallFunc_IsValid_ReturnValue) {
         Data->HideTips();

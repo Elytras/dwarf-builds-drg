@@ -27,13 +27,11 @@ public:
     bool UpTmp;
     bool BecTmp;
     bool WasUp;
-    bool Odd;
+    float LastTick;     // when Tick last ran (real time)
+    float NextUpdate;   // when Tick runs Update next
     UWidget* Desc;
     UPlayerCharacterID* OwnClass;
     int32 OwnLoadout = -1;
-    float LastTick;
-    bool TickShown;
-    float NextUpdate;
     float ViewW;
     float ViewH;
     int32 TeamCount;

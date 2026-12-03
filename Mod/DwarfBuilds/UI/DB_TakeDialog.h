@@ -20,7 +20,8 @@ public:
     UE_WIDGET(UTextBlock, NowText);
     UE_WIDGET(UUniformGridPanel, Grid);
     UE_WIDGET(UTextBlock, Note);
-    UE_WIDGET(UOverlay, EquipWrap);   // holds the checkbox over its row: AssetGen cannot tell the slot class of a UCheckBox's content
+    // The checkbox sits over its row (box and label) in an overlay: AssetGen cannot yet give a CheckBox content.
+    UE_WIDGET(UOverlay, EquipWrap);
     UE_WIDGET(UCheckBox, EquipAfter);
     UE_WIDGET(UHorizontalBox, CheckRow);
     UE_WIDGET(USizeBox, CheckSize);
@@ -187,6 +188,7 @@ public:
         EquipAfter->WidgetStyle.UndeterminedPressedImage.ResourceName = FName();
         EquipAfter->WidgetStyle.Padding.Left = 0.0f;
         EquipAfter->IsFocusable = false;
+        CheckRow->Visibility = ESlateVisibility::HitTestInvisible;
         UHorizontalBoxSlot *CheckSize_Slot = Cast<UHorizontalBoxSlot>(CheckRow->AddChild(CheckSize));
         CheckSize_Slot->VerticalAlignment = EVerticalAlignment::VAlign_Center;
         CheckSize->WidthOverride = 24.0f;

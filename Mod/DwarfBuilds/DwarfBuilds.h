@@ -6,35 +6,39 @@
 #include "UeApi/Engine.h"
 #include "UeApi/FSD.h"
 #include "UeApi/UMG.h"
+
 #include "ModHub.h"
-#include "UeApi/PhysicsCore.h"
+// Elytras Mod Manager's hub look and buttons, which the page is made of. Imported, never cooked: EMM's pak has them.
+#include "UeApi/Game/IHubLook.h"
+#include "UeApi/Game/UBasicButton.h"
+#include "UeApi/Game/UWidget.h"
 
 class DB_Settings;
 class DB_Data;
 class DB_Hub;
+class DB_HubLite;
 class DB_Mod;
 class InitCave;
 class InitSpacerig;
 namespace Net {
-class DB_BuildShare_v2;
 class DB_PerkShare_v1;
+class DB_BuildShare_v2;
 }   // namespace Net
 namespace UI {
 class DB_Tip;
-class DB_PerkTile;
-class DB_ScanItem;
-class DB_Scan;
-class DB_HubPage;
+class DB_Notice;
 class DB_UpgCell;
 class DB_GearRow;
 class DB_GrenadeCard;
 class DB_PickaxeCard;
+class DB_ScanItem;
+class DB_Scan;
+class DB_PerkTile;
 class DB_WeaponCard;
 class DB_TakeDialog;
 class DB_Window;
 class DB_Column;
 class DB_Select;
-class DB_Chip;
 class DB_SlotBtn;
 }   // namespace UI
 
@@ -47,26 +51,26 @@ using namespace UI;
 #include "Assets.h"
 
 #include "DB_Settings.h"
-#include "Net/DB_BuildShare_v2.h"
 #include "Net/DB_PerkShare_v1.h"
+#include "Net/DB_BuildShare_v2.h"
 #include "UI/DB_Tip.h"
-#include "UI/DB_PerkTile.h"
-#include "UI/DB_ScanItem.h"
-#include "UI/DB_Scan.h"
 #include "DB_Data.h"
-#include "UI/DB_HubPage.h"
 #include "DB_Hub.h"
+#include "UI/DB_Notice.h"
+#include "DB_HubLite.h"
 #include "DB_Mod.h"
 #include "UI/DB_UpgCell.h"
 #include "UI/DB_GearRow.h"
 #include "UI/DB_GrenadeCard.h"
 #include "UI/DB_PickaxeCard.h"
+#include "UI/DB_PerkTile.h"
 #include "UI/DB_WeaponCard.h"
 #include "UI/DB_TakeDialog.h"
 #include "UI/DB_Column.h"
 #include "UI/DB_Window.h"
 #include "UI/DB_Select.h"
+#include "UI/DB_ScanItem.h"
+#include "UI/DB_Scan.h"
 #include "InitCave.h"
 #include "InitSpacerig.h"
-#include "UI/DB_Chip.h"
 #include "UI/DB_SlotBtn.h"

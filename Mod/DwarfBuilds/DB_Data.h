@@ -5,9 +5,6 @@ class DB_Data : public AActor {
 public:
     UTexture2D* HexBg;
     UTexture2D* HexOutline;
-    DB_PerkShare_v1* PerksOf_Share;
-    int32 Revision;
-    DB_Scan* ScanUI;
     FGuid ZeroGuid = FGuid(0, 0, 0, 0);
     FItemUpgradeSelection ZeroSel;
     UTexture2D* OcFrameClean;
@@ -91,10 +88,6 @@ public:
     int32 DecodeSlot_Choice;
     int32 DecodeSlot_OcIndex;
     TArray<UOverclockUpgrade*> DecodeSlot_OCs;
-    bool DecodeSlot_UnknownOc;
-    bool ApplyPart_UnknownOc;
-    FItemLoadout ApplyCode_Items;
-    FUpgradeLoadout ApplyCode_Upgrades;
     TArray<UItemUpgrade*> TierOptions_Upgrades;
     TSubclassOf<AItem> TierOptions_Class;
     TArray<FUpgradeTier> TierOptions_Tiers;
@@ -119,35 +112,16 @@ public:
     UPlayerCharacterID* PerksOf_Class;
     TArray<UPerkAsset*> PerksOf_Own;
     TArray<FSaveGameStatePerkItem> PerksOf_Items;
+    DB_PerkShare_v1* PerksOf_Share;
+    DB_BuildShare_v2* PerksOf_Link;
+    // Every player's DB_BuildShare_v2 in this world (ShareScan, LinkChanged); the code this client last sent and the
+    // link it went through; SendOwn's tries while the link has no owner yet; ShareCheck's tries while a source of the
+    // game's events is missing.
     TArray<DB_BuildShare_v2*> Links;
-    TMap<AFSDPlayerState*, DB_BuildShare_v2*> LinkMap;
     FString SentCode;
     DB_BuildShare_v2* SentLink;
-    DB_BuildShare_v2* LinkFor_Link;
-    DB_BuildShare_v2* LinkFor_Found;
-    TArray<DB_BuildShare_v2*> Reindex_Keep;
-    DB_BuildShare_v2* SendOwn_Link;
-    FString SendOwn_Own;
-    AGameStateBase* HostSync_State;
-    TArray<APlayerState*> HostSync_Players;
-    AFSDPlayerState* HostSync_PS;
-    DB_BuildShare_v2* HostSync_Link;
-    AActor* HostSync_Owner;
-    DB_BuildShare_v2* PerksOf_Link;
-    bool HostSync_Need;
-    int32 SendOwn_Tries;
-    bool HookMissing;
+    int32 OwnerTries;
     int32 HookTries;
-    UPlayerCharacterID* SaveCode_LastClass;
-    TArray<FGuid> SaveCode_LastGuids;
-    TArray<FGuid> SaveCode_LastKeys;
-    TArray<FItemUpgradeSelection> SaveCode_LastVals;
-    bool CodeOf_Local;
-    TArray<UPerkAsset*> CodeOf_Now;
-    TArray<UPerkAsset*> CodeOf_LastPerks;
-    FString CodeOf_Gear;
-    FString CodeOf_LastGear;
-    FString CodeOf_LastFull;
     TArray<UPerkAsset*> SortPerks_Perks;
     TArray<int32> SortPerks_Ranks;
     FText ItemTexts_Name;
@@ -172,9 +146,8 @@ public:
     TArray<TSoftObjectPtr<UObject>> ToggleMoreInfo_Refs;
     bool ToggleMoreInfo_On;
     bool MoreInfo_On;
-    FKey OpenKey_Key;
-    bool ScanEnabled_On;
     DB_Settings* Settings;
+    DB_Scan* ScanUI;   // the loadout scan layer once DB_Mod made it
     UObject* LiveTip_Obj;
     DB_Tip* LiveTip_Tip;
     FText OverclockTip_Title;
@@ -242,20 +215,12 @@ public:
     void OnOcFrameCleanLoaded(UObject* Loaded);
     void OnHexOutlineLoaded(UObject* Loaded);
     void OnHexBgLoaded(UObject* Loaded);
-    void DB_OnPlayerLeave(AFSDPlayerState* PlayerState);
-    void DB_OnPlayerJoined(AFSDPlayerState* PlayerState);
-    void DB_OnSelectedCharacterChanged(TSubclassOf<APlayerCharacter> NewCharacter);
-    void DB_OnLastWindowClosed();
-    void DB_OnCharacterSelectionStop();
-    void ShareCheck();
-    void LocalPS(AFSDPlayerState*& PS);
     void GetPlayers(TArray<AFSDPlayerState*>& Players);
     void CodeOf(AFSDPlayerState* Player, FString& Code);
     void LocalCode(FString& Code);
     void HeaderOf(AFSDPlayerState* Player, FString& Name, FString& Sub, FLinearColor& Color, UTexture2D*& Icon, bool& IsYou, bool& IsHost);
     void HeaderOfCode(FString Code, FString& Sub, FLinearColor& Color, UTexture2D*& Icon);
     void PerksOf(AFSDPlayerState* Player, TArray<UPerkAsset*>& Perks, TArray<int32>& Ranks, int32& State);
-    void LinkFor(AFSDPlayerState* Player, DB_BuildShare_v2*& Link);
     void ClassOfCode(FString Code, UPlayerCharacterID*& Class, bool& Valid);
     void DecodeSlot(FString Code, int32 Slot, UItemID*& Item, TArray<int32>& Choices, UOverclockUpgrade*& Overclock, FString& Digits, bool& Found, bool& UnknownOc);
     void PerksOfCode(FString Code, TArray<UPerkAsset*>& Perks, TArray<int32>& Ranks, bool& Found);
@@ -267,8 +232,6 @@ public:
     void PerkTip(UPerkAsset* Perk, int32 Rank, FText& Title, FText& Category, FText& Body, UTexture2D*& Icon, FLinearColor& Color);
     void MoreInfo(bool& On);
     void ToggleMoreInfo();
-    void OpenKey(FKey& Key);
-    void SetOpenKey(FKey Key);
     void ScanEnabled(bool& On);
     void SetScanEnabled(bool On);
     void RegisterTip(DB_Tip* Tip);
@@ -276,6 +239,16 @@ public:
     void CanTake(bool& Ok, FString& Reason);
     void SlotInfo(UPlayerCharacterID* Class, int32& Count, int32& Current);
     void ApplyCode(FString Code, int32 Slot, bool EquipAfter, int32& Applied, int32& Skipped, FString& Message);
+    void LocalPS(AFSDPlayerState*& PS);
+    void ShareScan();
+    void ShareCheck();
+    void OnShareEvent();
+    void OnSharePlayer(AFSDPlayerState* PlayerState);
+    void OnShareClass(TSubclassOf<APlayerCharacter> NewCharacter);
+    void LinkChanged(DB_BuildShare_v2* Link);
+    void SendOwn();
+    void HostSync();
+    DB_BuildShare_v2* LinkFor(AFSDPlayerState* Player);
     void ClassLetter(UPlayerCharacterID* Class, FString& Letter, FString& Name);
     void SlotItems(UPlayerCharacterID* Class, int32 Slot, TArray<UItemID*>& Items, TArray<FGuid>& Ids);
     void GearOf(UItemID* Item, UUpgradableGearComponent*& Gear);
@@ -299,30 +272,7 @@ public:
     void ClearTier();
     void LiveTip(TSoftObjectPtr<UObject> Ref, DB_Tip*& Tip);
     void LoadSettings();
-    void ShareScan();
-    void Reindex();
-    void SendOwn();
-    void HostSync();
-    void LinkChanged(DB_BuildShare_v2* Link);
 protected:
-    void ReceiveEndPlay(TEnum<EEndPlayReason> EndPlayReason);
     void ReceiveBeginPlay();
-private:
-    int32 CallFunc_Add_IntInt_ReturnValue;   // shared by several events
-    bool CallFunc_BooleanAND_ReturnValue;   // shared by several events
-    UFSDGameInstance* CallFunc_GetFSDGameInstance_ReturnValue;   // shared by several events
-    AFSDGameState* CallFunc_GetFSDGameState_ReturnValue;   // shared by several events
-    UWindowManager* CallFunc_GetWindowManager_ReturnValue;   // shared by several events
-    bool CallFunc_IsValid_ReturnValue;   // shared by several events
-    bool CallFunc_IsValid_ReturnValue_1;   // shared by several events
-    bool CallFunc_IsValid_ReturnValue_2;   // shared by several events
-    bool CallFunc_IsValid_ReturnValue_3;   // shared by several events
-    FTimerHandle CallFunc_K2_SetTimer_ReturnValue;   // shared by several events
-    bool CallFunc_Less_IntInt_ReturnValue;   // shared by several events
-    AFSDPlayerState* CallFunc_LocalPS_PS;   // shared by several events
-    TDelegate<void()> K2Node_CreateDelegate_OutputDelegate;   // shared by several events
-    TDelegate<void()> K2Node_CreateDelegate_OutputDelegate_1;   // shared by several events
-    TDelegate<void()> K2Node_CreateDelegate_OutputDelegate_2;   // shared by several events
-    TDelegate<void()> K2Node_CreateDelegate_OutputDelegate_3;   // shared by several events
-    TDelegate<void()> K2Node_CreateDelegate_OutputDelegate_4;   // shared by several events
+    void ReceiveEndPlay(TEnum<EEndPlayReason> EndPlayReason);
 };
