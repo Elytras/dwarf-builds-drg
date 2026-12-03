@@ -29,6 +29,8 @@ without the mod.
 
 ### Fixed
 
+- Under Mod Hub or Unified UI without Elytras Mod Manager the mod ran but no hub listed it, and it has no key. It is
+  now listed there with a page saying that the builds open in EMM 3's hub.
 - From upstream 0.2.0: TAKE BUILD cleared the slot's overclock or upgrade when the code named one this game version
   does not have. It now keeps the slot's own and says so; the build shows UNKNOWN OVERCLOCK.
 - A code sent through the relay with a character no build code has is ignored.
