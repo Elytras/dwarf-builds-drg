@@ -20,10 +20,17 @@ void DB_Mod::ReceiveBeginPlay() {
 
     // DB_Hub implements Mod Hub's interfaces and its page is made of Elytras Mod Manager's widgets, so it is loaded
     // by path only when EMM is there (EMM carries Mod Hub's interfaces too).
+    // Without EMM but with another hub (Mod Hub, Unified UI: either ships IHubMod), DB_HubLite is listed instead, with a
+    // page that says where the builds are; with no hub at all neither class can load, and neither is asked for.
+    FString HubPath = "";
     if (UKismetSystemLibrary::IsValidClass(UKismetSystemLibrary::LoadClassAsset_Blocking(UKismetSystemLibrary::MakeSoftClassPath(
-            "/Game/_ElytrasMods/Manager/Core/Services/Widget/IHubLook.IHubLook_C")))) {
-        UClass* Hub = UKismetSystemLibrary::LoadClassAsset_Blocking(
-            UKismetSystemLibrary::MakeSoftClassPath("/Game/_DwarfBuilds/DB_Hub.DB_Hub_C"));
+            "/Game/_ElytrasMods/Manager/Core/Services/Widget/IHubLook.IHubLook_C"))))
+        HubPath = "/Game/_DwarfBuilds/DB_Hub.DB_Hub_C";
+    else if (UKismetSystemLibrary::IsValidClass(UKismetSystemLibrary::LoadClassAsset_Blocking(
+                 UKismetSystemLibrary::MakeSoftClassPath("/Game/_ModHub/IHubMod.IHubMod_C"))))
+        HubPath = "/Game/_DwarfBuilds/DB_HubLite.DB_HubLite_C";
+    if (HubPath != "") {
+        UClass* Hub = UKismetSystemLibrary::LoadClassAsset_Blocking(UKismetSystemLibrary::MakeSoftClassPath(HubPath));
         if (UKismetMathLibrary::ClassIsChildOf(Hub, AActor::StaticClass())) {
             FTransform At = UKismetMathLibrary::MakeTransform(FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 0.0f, 0.0f),
                                                               FVector(1.0f, 1.0f, 1.0f));

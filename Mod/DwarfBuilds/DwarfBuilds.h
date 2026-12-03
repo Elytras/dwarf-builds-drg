@@ -16,6 +16,7 @@
 class DB_Settings;
 class DB_Data;
 class DB_Hub;
+class DB_HubLite;
 class DB_Mod;
 class InitCave;
 class InitSpacerig;
@@ -25,6 +26,7 @@ class DB_BuildShare_v2;
 }   // namespace Net
 namespace UI {
 class DB_Tip;
+class DB_Notice;
 class DB_UpgCell;
 class DB_GearRow;
 class DB_PerkTile;
@@ -50,6 +52,8 @@ using namespace UI;
 #include "UI/DB_Tip.h"
 #include "DB_Data.h"
 #include "DB_Hub.h"
+#include "UI/DB_Notice.h"
+#include "DB_HubLite.h"
 #include "DB_Mod.h"
 #include "UI/DB_UpgCell.h"
 #include "UI/DB_GearRow.h"
